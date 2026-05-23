@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yosemite Trip Planner</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./yosemite-photo-icon-192.png">
+<link rel="apple-touch-icon" href="./yosemite-photo-icon-192.png">
+<meta name="theme-color" content="#284f6b">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#183247;color:white;}
+header{background:linear-gradient(135deg,#183247,#2d6f7a);padding:22px;text-align:center;font-size:28px;font-weight:bold;border-bottom:4px solid #f6c85f;}
+.subtitle{font-size:16px;font-weight:normal;margin-top:8px;opacity:.95;}
+.tabs{display:flex;overflow-x:auto;background:#122739;padding:10px;gap:10px;position:sticky;top:0;z-index:5;}
+.tabs button{background:#f6c85f;border:none;padding:10px 16px;border-radius:12px;font-weight:bold;cursor:pointer;white-space:nowrap;color:#183247;}
+.page{display:none;padding:16px;}
+.page.active{display:block;}
+.card{background:#244b5c;border-radius:20px;padding:16px;margin-bottom:18px;box-shadow:0 4px 12px rgba(0,0,0,.35);}
+.item{display:flex;align-items:center;gap:10px;margin:10px 0;background:rgba(255,255,255,.08);padding:10px;border-radius:12px;}
+input[type="checkbox"]{transform:scale(1.25);accent-color:#f6c85f;}
+input[type="text"],input[type="date"],input[type="time"],input[type="number"]{width:100%;padding:11px;border:none;border-radius:10px;margin:6px 0 12px;font-size:15px;}
+button.add{background:#f6c85f;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer;color:#183247;margin-top:4px;}
+textarea{width:100%;min-height:120px;border:none;border-radius:14px;padding:12px;margin-top:8px;font-size:16px;}
+label{font-weight:bold;display:block;margin-top:8px;}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr;}}
+.countdown{font-size:28px;font-weight:bold;text-align:center;background:rgba(246,200,95,.18);border:2px solid #f6c85f;padding:18px;border-radius:18px;margin-top:12px;}
+.preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px;}
+.preview img{width:100%;height:110px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.25);}
+.footer{text-align:center;padding:20px;opacity:.8;}
+.small{font-size:13px;opacity:.85;}
+</style>
+</head>
+
+<body>
+<header>
+🏞️ Yosemite Trip Planner
+<div class="subtitle">Reservations • Packing • Countdown • Photos • Notes</div>
+</header>
+
+<div class="tabs">
+<button onclick="showTab('countdownTab')">⏳ Countdown</button>
+<button onclick="showTab('stayTab')">🏡 Stay</button>
+<button onclick="showTab('flightTab')">✈️ Flights</button>
+<button onclick="showTab('carTab')">🚗 Rental Car</button>
+<button onclick="showTab('packingTab')">🎒 Packing</button>
+<button onclick="showTab('photosTab')">📸 Photos</button>
+<button onclick="showTab('notesTab')">📝 Notes</button>
+</div>
+
+<div id="countdownTab" class="page active">
+<div class="card">
+<h2>⏳ Trip Countdown</h2>
+<label>Trip Start Date</label>
+<input type="date" id="tripDate" onchange="saveField('tripDate'); updateCountdown();">
+<div id="countdownBox" class="countdown">Set your trip date</div>
+</div>
+</div>
+
+<div id="stayTab" class="page">
+<div class="card">
+<h2>🏡 Hotel / Airbnb Accommodations</h2>
+<div id="stayChecklist"></div>
+<input type="text" id="stayInput" placeholder="Add accommodation checklist item">
+<button class="add" onclick="addItem('stayChecklist','stayInput')">Add</button>
+
+<div class="grid">
+<div>
+<label>Where We Are Staying</label>
+<input type="text" id="stayName" placeholder="Hotel / Airbnb name" oninput="saveField('stayName')">
+</div>
+<div>
+<label>Address</label>
+<input type="text" id="stayAddress" placeholder="Address" oninput="saveField('stayAddress')">
+</div>
+<div>
+<label>Check-in Date</label>
+<input type="date" id="checkIn" onchange="saveField('checkIn')">
+</div>
+<div>
+<label>Check-out Date</label>
+<input type="date" id="checkOut" onchange="saveField('checkOut')">
+</div>
+</div>
+<label>Accommodation Notes</label>
+<textarea id="stayNotes" placeholder="Door codes, parking, host info, confirmation number..." oninput="saveField('stayNotes')"></textarea>
+</div>
+</div>
+
+<div id="flightTab" class="page">
+<div class="card">
+<h2>✈️ Flight Reservations</h2>
+<div id="flightChecklist"></div>
+<input type="text" id="flightInput" placeholder="Add flight checklist item">
+<button class="add" onclick="addItem('flightChecklist','flightInput')">Add</button>
+
+<div class="grid">
+<div><label>Airline</label><input type="text" id="airline" oninput="saveField('airline')"></div>
+<div><label>Confirmation Number</label><input type="text" id="flightConfirm" oninput="saveField('flightConfirm')"></div>
+<div><label>Departure Date</label><input type="date" id="departDate" onchange="saveField('departDate')"></div>
+<div><label>Departure Time</label><input type="time" id="departTime" onchange="saveField('departTime')"></div>
+<div><label>Return Date</label><input type="date" id="returnDate" onchange="saveField('returnDate')"></div>
+<div><label>Return Time</label><input type="time" id="returnTime" onchange="saveField('returnTime')"></div>
+</div>
+<label>Flight Notes</label>
+<textarea id="flightNotes" placeholder="Airport parking, baggage, boarding times, seat numbers..." oninput="saveField('flightNotes')"></textarea>
+</div>
+</div>
+
+<div id="carTab" class="page">
+<div class="card">
+<h2>🚗 Rental Car Reservations</h2>
+<div id="carChecklist"></div>
+<input type="text" id="carInput" placeholder="Add rental car checklist item">
+<button class="add" onclick="addItem('carChecklist','carInput')">Add</button>
+
+<div class="grid">
+<div><label>Rental Company</label><input type="text" id="carCompany" oninput="saveField('carCompany')"></div>
+<div><label>Confirmation Number</label><input type="text" id="carConfirm" oninput="saveField('carConfirm')"></div>
+<div><label>Pick-up Date</label><input type="date" id="pickupDate" onchange="saveField('pickupDate')"></div>
+<div><label>Pick-up Time</label><input type="time" id="pickupTime" onchange="saveField('pickupTime')"></div>
+<div><label>Drop-off Date</label><input type="date" id="dropoffDate" onchange="saveField('dropoffDate')"></div>
+<div><label>Drop-off Time</label><input type="time" id="dropoffTime" onchange="saveField('dropoffTime')"></div>
+</div>
+<label>Rental Car Notes</label>
+<textarea id="carNotes" placeholder="Insurance, pickup location, driver info, tolls, car seat, fuel..." oninput="saveField('carNotes')"></textarea>
+</div>
+</div>
+
+<div id="packingTab" class="page">
+<div class="card">
+<h2>🎒 Packing List</h2>
+<div id="packingList"></div>
+<input type="text" id="packingInput" placeholder="Add packing item">
+<button class="add" onclick="addItem('packingList','packingInput')">Add</button>
+</div>
+</div>
+
+<div id="photosTab" class="page">
+<div class="card">
+<h2>📸 Trip Photos</h2>
+<p class="small">Choose photos from your phone. They will preview inside the app on this device.</p>
+<input type="file" id="photoUpload" accept="image/*" multiple onchange="previewPhotos(event)">
+<div id="photoPreview" class="preview"></div>
+<label>Photo Notes</label>
+<textarea id="photoNotes" placeholder="Favorite stops, captions, where photos were taken..." oninput="saveField('photoNotes')"></textarea>
+</div>
+</div>
+
+<div id="notesTab" class="page">
+<div class="card">
+<h2>📝 Notes & Reminders</h2>
+<div id="reminderChecklist"></div>
+<input type="text" id="reminderInput" placeholder="Add reminder">
+<button class="add" onclick="addItem('reminderChecklist','reminderInput')">Add</button>
+<label>General Notes</label>
+<textarea id="generalNotes" placeholder="Reservations, parking reminders, trail notes, weather reminders, anything else..." oninput="saveField('generalNotes')"></textarea>
+</div>
+</div>
+
+<div class="footer">Yosemite Trip Planner • GitHub Pages Ready</div>
+
+<script>
+const starterItems={
+stayChecklist:["Confirm reservation","Save address","Check parking instructions","Screenshot door code/check-in info"],
+flightChecklist:["Confirm flight times","Check baggage rules","Download boarding passes","Arrange airport parking/ride"],
+carChecklist:["Confirm rental reservation","Check pickup location","Bring driver's license and credit card","Review insurance/fuel rules"],
+packingList:["Layers / hoodie","Rain jacket","Comfortable walking shoes","Day backpack","Reusable water bottles","Sunscreen","Sunglasses","Portable phone charger"],
+reminderChecklist:["Check Yosemite weather","Download offline maps","Charge power banks","Pack medications"]
+};
+
+function showTab(tabId){
+ document.querySelectorAll('.page').forEach(page=>page.classList.remove('active'));
+ document.getElementById(tabId).classList.add('active');
+}
+
+function createCheckbox(containerId,text,checked=false){
+ const div=document.createElement("div");
+ div.className="item";
+ const checkbox=document.createElement("input");
+ checkbox.type="checkbox";
+ checkbox.checked=checked;
+ checkbox.onchange=saveAllLists;
+ const label=document.createElement("label");
+ label.textContent=text;
+ label.style.margin="0";
+ div.appendChild(checkbox);
+ div.appendChild(label);
+ document.getElementById(containerId).appendChild(div);
+}
+
+function addItem(section,inputId){
+ const input=document.getElementById(inputId);
+ if(input.value.trim()!==""){
+   createCheckbox(section,input.value.trim());
+   input.value="";
+   saveAllLists();
+ }
+}
+
+function saveAllLists(){
+ const data={};
+ Object.keys(starterItems).forEach(section=>{
+   data[section]=[];
+   document.querySelectorAll("#"+section+" .item").forEach(item=>{
+     data[section].push({text:item.querySelector("label").textContent, checked:item.querySelector("input").checked});
+   });
+ });
+ localStorage.setItem("yosemiteLists",JSON.stringify(data));
+}
+
+function loadAllLists(){
+ const saved=localStorage.getItem("yosemiteLists");
+ const data=saved?JSON.parse(saved):null;
+ Object.keys(starterItems).forEach(section=>{
+   const items=data&&data[section]?data[section]:starterItems[section].map(x=>({text:x,checked:false}));
+   items.forEach(item=>createCheckbox(section,item.text,item.checked));
+ });
+}
+
+function saveField(id){
+ localStorage.setItem("yosemite_"+id,document.getElementById(id).value);
+}
+
+function loadFields(){
+ document.querySelectorAll("input[type='text'],input[type='date'],input[type='time'],textarea").forEach(el=>{
+   const saved=localStorage.getItem("yosemite_"+el.id);
+   if(saved!==null){el.value=saved;}
+ });
+}
+
+function updateCountdown(){
+ const val=document.getElementById("tripDate").value;
+ const box=document.getElementById("countdownBox");
+ if(!val){box.textContent="Set your trip date";return;}
+ const today=new Date();
+ today.setHours(0,0,0,0);
+ const trip=new Date(val+"T00:00:00");
+ const diff=Math.ceil((trip-today)/(1000*60*60*24));
+ if(diff>1) box.textContent=diff+" days until Yosemite!";
+ else if(diff===1) box.textContent="1 day until Yosemite!";
+ else if(diff===0) box.textContent="Your Yosemite trip starts today!";
+ else box.textContent="Your trip date has passed";
+}
+
+function previewPhotos(event){
+ const preview=document.getElementById("photoPreview");
+ preview.innerHTML="";
+ Array.from(event.target.files).forEach(file=>{
+   const reader=new FileReader();
+   reader.onload=e=>{
+     const img=document.createElement("img");
+     img.src=e.target.result;
+     preview.appendChild(img);
+   };
+   reader.readAsDataURL(file);
+ });
+}
+
+loadAllLists();
+loadFields();
+updateCountdown();
+</script>
+</body>
+</html>
